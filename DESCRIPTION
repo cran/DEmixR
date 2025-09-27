@@ -1,0 +1,18 @@
+Package: DEmixR
+Type: Package
+Title: Fit Two-Component Normal and Lognormal Mixture Models
+Version: 0.1.1
+Authors@R: person("Farrokh", "Habibzadeh", email = "farrokh.habibzadeh@gmail.com", role = c("aut", "cre"))
+Description: Fits, bootstraps, and evaluates two-component normal and lognormal mixture models. Includes diagnostic plots and statistical evaluation of mixture model fits using differential evolution optimization.
+Imports: DEoptim (>= 2.0.0), pbapply (>= 1.0.0), parallelly (>= 1.0.0)
+License: MIT + file LICENSE
+Encoding: UTF-8
+RoxygenNote: 7.3.3
+Suggests: knitr, rmarkdown, testthat (>= 3.0.0)
+VignetteBuilder: knitr
+NeedsCompilation: no
+Packaged: 2025-09-21 18:17:46 UTC; mac
+Author: Farrokh Habibzadeh [aut, cre]
+Maintainer: Farrokh Habibzadeh <farrokh.habibzadeh@gmail.com>
+Repository: CRAN
+Date/Publication: 2025-09-27 08:40:08 UTC
