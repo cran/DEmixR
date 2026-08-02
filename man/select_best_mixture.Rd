@@ -18,8 +18,19 @@ select_best_mixture(x, n_runs = 1, NP = 50, itermax = 10000, quiet = 2)
 \item{quiet}{verbosity}
 }
 \value{
-list with best fit, all fits, and BICs
+an object of class \code{demixr_select}: a list with the
+  best-fitting model (\code{best}), all fitted models (\code{all}), and
+  the BIC of each (\code{BICs}). Has a \code{print} method.
 }
 \description{
 Select best mixture model (lognormal or normal) based on BIC
+}
+\examples{
+\donttest{
+set.seed(1)
+x <- c(rnorm(150, 0, 1), rnorm(50, 4, 1))
+mix <- select_best_mixture(x, n_runs = 1, NP = 20, itermax = 200, quiet = 0)
+mix
+mix$best$family
+}
 }

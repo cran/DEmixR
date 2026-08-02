@@ -1,82 +1,63 @@
 ## ----setup, include = FALSE---------------------------------------------------
-knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 6,
+  fig.height = 4
+)
 
 ## ----eval = FALSE-------------------------------------------------------------
 # install.packages("DEmixR")
 
 ## -----------------------------------------------------------------------------
-# Load the package
 library(DEmixR)
 
-# Simulation data
+## -----------------------------------------------------------------------------
 set.seed(123)
-x <- c(rnorm(3000, mean = 0, sd = 1),
-       rnorm(2000, mean = 3, sd = 1.2))
+x <- c(rnorm(150, mean = 0, sd = 1),
+       rnorm(100, mean = 4, sd = 1))
 
-# Diagnostic plots
 prelim_plots(x, which = c("hist", "qq"))
 
 ## -----------------------------------------------------------------------------
-# Automatically choose the best mixture family
-best_model <- select_best_mixture(x, n_runs = 3, NP = 50, itermax = 2000)
-best_model$best$family
-best_model$BICs
+prelim_plots(x, which = "hist", col_density = NA)
 
 ## -----------------------------------------------------------------------------
-# Fit a two-component normal mixture
-fit <- fit_norm2(x, n_runs = 5, quiet = 2, parallelType = 0)
-
-fit$par      # estimated parameters
-fit$logLik   # log-likelihood
-fit$AIC      # Akaike Information Criterion
-fit$BIC      # Bayesian Information Criterion
+sel <- select_best_mixture(x, n_runs = 1, NP = 25, itermax = 300, quiet = 0)
+sel                 # uses print.demixr_select
+sel$best$family
 
 ## -----------------------------------------------------------------------------
-# Simulation data
+fit <- fit_norm2(x, n_runs = 1, NP = 25, itermax = 300, quiet = 0)
+
+fit                 # print.demixr_fit: compact overview
+summary(fit)        # summary.demixr_fit: per-component table
+plot(fit)           # plot.demixr_fit: fitted mixture over a histogram
+
+## -----------------------------------------------------------------------------
+fit$par             # named vector: p, m1, s1, m2, s2
+fit$logLik
+c(AIC = fit$AIC, BIC = fit$BIC)
+
+## -----------------------------------------------------------------------------
 set.seed(123)
-y <- c(rlnorm(3000, meanlog = 0, sdlog = 0.5),
-       rlnorm(2000, meanlog = 1, sdlog = 0.7))
+y <- c(rlnorm(150, meanlog = 0, sdlog = 0.5),
+       rlnorm(100, meanlog = 1.6, sdlog = 0.4))
 
-# Fit a two-component lognormal mixture
-fit_ln <- fit_lognorm2(y, n_runs = 5, parallelType = 0)
-fit_ln$par
-
-## -----------------------------------------------------------------------------
-# Bootstrap confidence intervals
-boot_res <- bootstrap_mix2(fit_ln, B = 100, parametric = TRUE, parallelType = 0)
-boot_res$central
-boot_res$ci
+fit_ln <- fit_lognorm2(y, n_runs = 1, NP = 25, itermax = 300, quiet = 0)
+fit_ln
+plot(fit_ln)
 
 ## -----------------------------------------------------------------------------
-evaluate_init(par_init = c(0.5, 0, 0.6, 1.1, 0.8), y, family = "lognormal")
+set.seed(123)
+boot <- bootstrap_mix2(fit_ln, B = 40, parametric = TRUE, quiet = 0)
+boot                # print.demixr_boot
 
 ## -----------------------------------------------------------------------------
-# Simulated biomarker data with two populations
-set.seed(456)
-biomarker <- c(rlnorm(4000, meanlog = 2.5, sdlog = 0.4),  # Healthy group
-               rlnorm(1000, meanlog = 3.8, sdlog = 0.6))  # Disease group
-
-# Initial exploration
-prelim_plots(biomarker, which = c("hist", "logqq"))
-
-# Fit lognormal mixture
-fit_bio <- try(fit_lognorm2(biomarker, n_runs = 5, parallelType = 0, quiet = 2))
-
-if (!inherits(fit_bio, "try-error")) {
-  cat("Biomarker analysis results:\n")
-  print(fit_bio$par)
-  
-  # Estimate proportion in each group
-  cat("\nEstimated proportion in group 1 (healthy):", 
-      round(fit_bio$par[1], 3), "\n")
-  cat("Estimated proportion in group 2 (disease):", 
-      round(1 - fit_bio$par[1], 3), "\n")
-  
-  # Bootstrap for confidence intervals
-  boot_bio <- try(bootstrap_mix2(fit_bio, B = 100, quiet = 2))
-  if (!inherits(boot_bio, "try-error")) {
-    cat("\n95% CI for proportion in group 1:\n")
-    print(boot_bio$ci[, "p"])
-  }
-}
+ev <- evaluate_init(par_init = c(0.5, 0, 0.5, 1.6, 0.4), x = y,
+                    family = "lognormal")
+ev$success
+ev$logLik
 

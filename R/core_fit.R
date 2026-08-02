@@ -1,6 +1,37 @@
 # ---------- core fit ----------
+#' Core two-component mixture fitter (differential evolution + local refinement)
 #'
-#' Internal function for multiple DEoptim runs
+#' Workhorse behind \code{\link{fit_norm2}} and \code{\link{fit_lognorm2}}. Runs
+#' one or more differential-evolution searches via \pkg{DEoptim} and then refines
+#' the best candidate with a local \code{"L-BFGS-B"} \code{\link[stats]{optim}}
+#' step. Not exported; the tuning arguments documented here are the ones users
+#' pass through the \code{...} of the exported fit functions.
+#'
+#' @param x numeric data vector (strictly positive when
+#'   \code{family = "lognormal"}).
+#' @param family character; either \code{"lognormal"} or \code{"normal"}.
+#' @param lower,upper optional numeric vectors of length 5 giving box
+#'   constraints for the parameters \code{(p, mu1, s1, mu2, s2)}. When
+#'   \code{NULL} they are derived from the data.
+#' @param NP DEoptim population size.
+#' @param itermax maximum number of DEoptim iterations per run.
+#' @param reltol,steptol DEoptim convergence controls (relative tolerance and
+#'   the number of stall iterations allowed before stopping).
+#' @param F,CR,strategy DEoptim differential-weighting, crossover-probability,
+#'   and strategy controls (see \code{\link[DEoptim]{DEoptim.control}}).
+#' @param parallelType DEoptim parallelization type (\code{0} = serial).
+#' @param packages,parVar passed to \code{\link[DEoptim]{DEoptim.control}} to
+#'   set up parallel workers when \code{parallelType != 0}.
+#' @param n_runs number of independent DEoptim runs; the run with the best
+#'   objective is refined locally.
+#' @param quiet verbosity: \code{0} = silent, \code{1} = per-run messages and
+#'   DEoptim trace, \code{2} = a text progress bar.
+#' @param par_init optional numeric vector of length 5 giving user starting
+#'   values for an additional local optimization, compared against the
+#'   DE-based solution.
+#' @param pgtol projected-gradient tolerance for the \code{"L-BFGS-B"}
+#'   refinement.
+#' @return An object of class \code{demixr_fit} (see \code{\link{fit_norm2}}).
 #' @keywords internal
 .fit_mix2_core <- function(x, family = c("lognormal", "normal"),
                            lower = NULL, upper = NULL,
@@ -69,9 +100,11 @@
   best_logLik <- best$logLik
 
   k <- 5L; n <- length(x)
-  list(family = family, data = x, par = best_par, logLik = best_logLik,
+  out <- list(family = family, data = x, par = best_par, logLik = best_logLik,
        AIC = -2 * best_logLik + 2 * k,
        BIC = -2 * best_logLik + log(n) * k,
        convergence = if (!inherits(local_from_de, "error")) local_from_de$convergence else NA,
        message = if (!inherits(local_from_de, "error")) local_from_de$message else "DEoptim fallback")
+  class(out) <- "demixr_fit"
+  out
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/core_fit.R
 \name{.fit_mix2_core}
 \alias{.fit_mix2_core}
-\title{Internal function for multiple DEoptim runs}
+\title{Core two-component mixture fitter (differential evolution + local refinement)}
 \usage{
 .fit_mix2_core(
   x,
@@ -25,7 +25,52 @@
   pgtol = 1e-08
 )
 }
+\arguments{
+\item{x}{numeric data vector (strictly positive when
+\code{family = "lognormal"}).}
+
+\item{family}{character; either \code{"lognormal"} or \code{"normal"}.}
+
+\item{lower, upper}{optional numeric vectors of length 5 giving box
+constraints for the parameters \code{(p, mu1, s1, mu2, s2)}. When
+\code{NULL} they are derived from the data.}
+
+\item{NP}{DEoptim population size.}
+
+\item{itermax}{maximum number of DEoptim iterations per run.}
+
+\item{reltol, steptol}{DEoptim convergence controls (relative tolerance and
+the number of stall iterations allowed before stopping).}
+
+\item{F, CR, strategy}{DEoptim differential-weighting, crossover-probability,
+and strategy controls (see \code{\link[DEoptim]{DEoptim.control}}).}
+
+\item{parallelType}{DEoptim parallelization type (\code{0} = serial).}
+
+\item{packages, parVar}{passed to \code{\link[DEoptim]{DEoptim.control}} to
+set up parallel workers when \code{parallelType != 0}.}
+
+\item{n_runs}{number of independent DEoptim runs; the run with the best
+objective is refined locally.}
+
+\item{quiet}{verbosity: \code{0} = silent, \code{1} = per-run messages and
+DEoptim trace, \code{2} = a text progress bar.}
+
+\item{par_init}{optional numeric vector of length 5 giving user starting
+values for an additional local optimization, compared against the
+DE-based solution.}
+
+\item{pgtol}{projected-gradient tolerance for the \code{"L-BFGS-B"}
+refinement.}
+}
+\value{
+An object of class \code{demixr_fit} (see \code{\link{fit_norm2}}).
+}
 \description{
-Internal function for multiple DEoptim runs
+Workhorse behind \code{\link{fit_norm2}} and \code{\link{fit_lognorm2}}. Runs
+one or more differential-evolution searches via \pkg{DEoptim} and then refines
+the best candidate with a local \code{"L-BFGS-B"} \code{\link[stats]{optim}}
+step. Not exported; the tuning arguments documented here are the ones users
+pass through the \code{...} of the exported fit functions.
 }
 \keyword{internal}

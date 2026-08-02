@@ -12,8 +12,20 @@ fit_lognorm2(x, ...)
 \item{...}{additional arguments passed to \code{\link{.fit_mix2_core}}}
 }
 \value{
-list with fitted parameters and metrics
+an object of class \code{demixr_fit}: a list with the fitted
+  parameters (\code{par}), \code{logLik}, \code{AIC}, \code{BIC}, and
+  convergence information. Has \code{print}, \code{summary}, and
+  \code{plot} methods.
 }
 \description{
 Fit 2-component lognormal mixture
+}
+\examples{
+set.seed(1)
+x <- c(rlnorm(150, 0, 0.5), rlnorm(50, 2, 0.3))
+fit <- fit_lognorm2(x, n_runs = 1, NP = 20, itermax = 200, quiet = 0)
+fit
+\donttest{
+plot(fit)
+}
 }

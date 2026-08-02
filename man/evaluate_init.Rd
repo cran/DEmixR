@@ -32,3 +32,9 @@ list with success flag, optimized parameters, log-likelihood, and convergence
 \description{
 Evaluate initial parameter values for mixture fitting
 }
+\examples{
+set.seed(1)
+x <- c(rnorm(150, 0, 1), rnorm(50, 4, 1))
+ev <- evaluate_init(par_init = c(0.7, 0, 1, 4, 1), x = x, family = "normal")
+ev$success
+}

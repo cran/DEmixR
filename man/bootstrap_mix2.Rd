@@ -39,8 +39,20 @@ bootstrap_mix2(
 \item{ci_level}{confidence level}
 }
 \value{
-list with cleaned bootstrap estimates, central tendency, and CI
+an object of class \code{demixr_boot}: a list with cleaned
+  bootstrap estimates (\code{ests_clean}), central tendency
+  (\code{central}), and confidence intervals (\code{ci}). Has a
+  \code{print} method.
 }
 \description{
 Bootstrap mixture parameters
+}
+\examples{
+\donttest{
+set.seed(1)
+x <- c(rnorm(150, 0, 1), rnorm(50, 4, 1))
+fit <- fit_norm2(x, n_runs = 1, NP = 20, itermax = 200, quiet = 0)
+boot <- bootstrap_mix2(fit, B = 20, quiet = 0)
+boot
+}
 }

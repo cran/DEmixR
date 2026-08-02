@@ -9,6 +9,11 @@
 #' @param pgtol numeric, gradient tolerance for optim
 #' @return list with success flag, optimized parameters, log-likelihood, and convergence
 #' @export
+#' @examples
+#' set.seed(1)
+#' x <- c(rnorm(150, 0, 1), rnorm(50, 4, 1))
+#' ev <- evaluate_init(par_init = c(0.7, 0, 1, 4, 1), x = x, family = "normal")
+#' ev$success
 evaluate_init <- function(par_init, x, family = c("lognormal", "normal"),
                           lower = NULL, upper = NULL, pgtol = 1e-8) {
   family <- match.arg(family)

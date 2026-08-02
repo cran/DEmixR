@@ -8,9 +8,9 @@ prelim_plots(
   x,
   which = c("hist"),
   hist_bins = 60,
-  col_hist = "grey85",
+  col_hist = "gray85",
   col_density = "darkorange",
-  col_qq = "grey60",
+  col_qq = "gray60",
   col_line = "darkorange"
 )
 }
@@ -23,7 +23,10 @@ prelim_plots(
 
 \item{col_hist}{color for histogram}
 
-\item{col_density}{color for density line in histogram}
+\item{col_density}{color for the kernel-density curve drawn over the
+histogram. Set to \code{NA} to omit the density curve entirely; in that
+case the histogram title is \code{"Histogram"} instead of
+\code{"Histogram with density"}.}
 
 \item{col_qq}{color for qq points}
 
@@ -34,4 +37,12 @@ no return value, called for side effects (generating plots)
 }
 \description{
 Preliminary diagnostic plots
+}
+\examples{
+set.seed(1)
+x <- c(rnorm(150, 0, 1), rnorm(50, 4, 1))
+prelim_plots(x, c("hist", "qq"), hist_bins = 15)
+
+# Histogram without the kernel-density overlay (title becomes "Histogram")
+prelim_plots(x, "hist", col_density = NA)
 }

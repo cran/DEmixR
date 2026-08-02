@@ -1,5 +1,5 @@
-#' Internal function for multiple DEoptim runs
-#' @keywords internal
+#' Internal helper: repeated DEoptim runs for a mixture log-likelihood
+#' @noRd
 .run_demulti <- function(loglik_fn, x, lower, upper,
                          NP = 100, itermax = 10000, reltol = 5e-6, steptol = 50,
                          F = 0.8, CR = 0.9, strategy = 2, parallelType = 0,

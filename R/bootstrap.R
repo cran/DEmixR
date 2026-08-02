@@ -11,9 +11,20 @@
 #' @param parallelType integer for DEoptim/pbapply parallelism
 #' @param quiet 0/1/2 for verbosity
 #' @param ci_level confidence level
-#' @return list with cleaned bootstrap estimates, central tendency, and CI
+#' @return an object of class \code{demixr_boot}: a list with cleaned
+#'   bootstrap estimates (\code{ests_clean}), central tendency
+#'   (\code{central}), and confidence intervals (\code{ci}). Has a
+#'   \code{print} method.
 #' @export
 #' @importFrom pbapply pbsapply
+#' @examples
+#' \donttest{
+#' set.seed(1)
+#' x <- c(rnorm(150, 0, 1), rnorm(50, 4, 1))
+#' fit <- fit_norm2(x, n_runs = 1, NP = 20, itermax = 200, quiet = 0)
+#' boot <- bootstrap_mix2(fit, B = 20, quiet = 0)
+#' boot
+#' }
 bootstrap_mix2 <- function(fit = NULL, x = NULL, par = NULL, family = NULL,
                            B = 1000, parametric = TRUE, boot_size = NULL,
                            parallelType = 0, quiet = 2, ci_level = 0.95) {
@@ -48,6 +59,10 @@ bootstrap_mix2 <- function(fit = NULL, x = NULL, par = NULL, family = NULL,
   }
 
   # Use pbapply for progress and optional parallelism
+  if (quiet == 0) {
+    op_pb <- pbapply::pboptions(type = "none")   # suppress the progress bar
+    on.exit(pbapply::pboptions(op_pb), add = TRUE)
+  }
   cl <- if (parallelType == 0) 1 else parallelType
   ests_list <- pbapply::pbsapply(seq_len(B), FUN_boot, cl = cl)
   # pbsapply returns a matrix with 5 x B if all succeed, else may vary
@@ -61,5 +76,8 @@ bootstrap_mix2 <- function(fit = NULL, x = NULL, par = NULL, family = NULL,
   ci <- apply(ests_clean, 2, function(cc) quantile(cc, probs = c(alpha / 2, 1 - alpha / 2), na.rm = TRUE))
   central <- if (family == "lognormal") apply(ests_clean, 2, median, na.rm = TRUE) else apply(ests_clean, 2, mean, na.rm = TRUE)
 
-  list(ests_clean = ests_clean, central = central, ci = ci, family = family)
+  out <- list(ests_clean = ests_clean, central = central, ci = ci, family = family,
+              B = B, n_success = nrow(ests_clean), ci_level = ci_level)
+  class(out) <- "demixr_boot"
+  out
 }
