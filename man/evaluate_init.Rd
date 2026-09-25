@@ -10,11 +10,12 @@ evaluate_init(
   family = c("lognormal", "normal"),
   lower = NULL,
   upper = NULL,
-  pgtol = 1e-08
+  pgtol = 1e-08,
+  scale_ratio = 0
 )
 }
 \arguments{
-\item{par_init}{numeric vector of initial parameters}
+\item{par_init}{numeric vector of initial parameters (p, m1, s1, m2, s2)}
 
 \item{x}{numeric vector of data}
 
@@ -25,12 +26,18 @@ evaluate_init(
 \item{upper}{numeric vector of upper bounds}
 
 \item{pgtol}{numeric, gradient tolerance for optim}
+
+\item{scale_ratio}{relative scale constraint, see \code{\link{fit_norm2}}
+(default 0 = none)}
 }
 \value{
-list with success flag, optimized parameters, log-likelihood, and convergence
+list with success flag (\code{TRUE} when L-BFGS-B reports
+  convergence code 0), the optimized parameters (ordered so that
+  \code{m1 <= m2}), log-likelihood, and convergence code and message
 }
 \description{
-Evaluate initial parameter values for mixture fitting
+Runs a single L-BFGS-B optimization from the supplied starting values
+inside the same bounds used by the fitting functions.
 }
 \examples{
 set.seed(1)

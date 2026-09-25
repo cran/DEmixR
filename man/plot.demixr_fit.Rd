@@ -2,7 +2,7 @@
 % Please edit documentation in R/methods.R
 \name{plot.demixr_fit}
 \alias{plot.demixr_fit}
-\title{Plot a fitted DEmixR mixture model over a histogram of the data}
+\title{Plot a fitted DEmixR mixture model}
 \usage{
 \method{plot}{demixr_fit}(
   x,
@@ -11,6 +11,7 @@
   col_total = "black",
   col_comp1 = "steelblue",
   col_comp2 = "firebrick",
+  which = c("density", "pit", "qq"),
   ...
 )
 }
@@ -27,17 +28,27 @@
 
 \item{col_comp2}{color of the second fitted component density}
 
-\item{...}{further arguments passed to \code{\link[graphics]{hist}}}
+\item{which}{\code{"density"} (default), \code{"pit"} or \code{"qq"}}
+
+\item{...}{further arguments passed to \code{\link[graphics]{hist}}
+(\code{"density"} and \code{"pit"} only)}
 }
 \value{
 no return value, called for side effects (generating a plot)
 }
 \description{
-Plot a fitted DEmixR mixture model over a histogram of the data
+Three views of a fitted mixture: the fitted density over a histogram
+(\code{which = "density"}, default), the histogram of the probability
+integral transform (\code{"pit"}; approximately uniform when the fitted
+mixture describes the data; the fit is evaluated on the same data it was
+estimated from), and a Q-Q plot of the data against the quantiles of the
+fitted mixture (\code{"qq"}).
 }
 \examples{
 set.seed(1)
 x <- c(rnorm(150, 0, 1), rnorm(50, 4, 1))
 fit <- fit_norm2(x, n_runs = 1, NP = 20, itermax = 200, quiet = 0)
 plot(fit)
+plot(fit, which = "pit")
+plot(fit, which = "qq")
 }

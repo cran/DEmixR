@@ -13,12 +13,12 @@ knitr::opts_chunk$set(
 
 ## -----------------------------------------------------------------------------
 library(DEmixR)
-
-## -----------------------------------------------------------------------------
 set.seed(123)
 x <- c(rnorm(150, mean = 0, sd = 1),
        rnorm(100, mean = 4, sd = 1))
+mix2_bounds(x, "normal")
 
+## -----------------------------------------------------------------------------
 prelim_plots(x, which = c("hist", "qq"))
 
 ## -----------------------------------------------------------------------------
@@ -37,9 +37,16 @@ summary(fit)        # summary.demixr_fit: per-component table
 plot(fit)           # plot.demixr_fit: fitted mixture over a histogram
 
 ## -----------------------------------------------------------------------------
+plot(fit, which = "pit")
+plot(fit, which = "qq")
+
+## -----------------------------------------------------------------------------
 fit$par             # named vector: p, m1, s1, m2, s2
-fit$logLik
+fit$logLik          # exact log-likelihood (log-sum-exp)
 c(AIC = fit$AIC, BIC = fit$BIC)
+fit$source          # "DEoptim" = converged L-BFGS-B refinement of the DE solution
+fit$de_logLik       # log-likelihood reached by each DE run
+fit$diagnostics$comp_n   # expected observations per component
 
 ## -----------------------------------------------------------------------------
 set.seed(123)

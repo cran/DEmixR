@@ -19,21 +19,26 @@
   parallelType = 0,
   packages = c("stats"),
   parVar = NULL,
-  n_runs = 20,
+  n_runs = 10,
   quiet = 2,
   par_init = NULL,
-  pgtol = 1e-08
+  pgtol = 1e-08,
+  scale_range = c(0.1, 10),
+  p_range = c(0.001, 0.999),
+  scale_ratio = 0,
+  min_comp_n = 5
 )
 }
 \arguments{
 \item{x}{numeric data vector (strictly positive when
-\code{family = "lognormal"}).}
+\code{family = "lognormal"}); at least 10 finite observations with
+non-zero variance.}
 
 \item{family}{character; either \code{"lognormal"} or \code{"normal"}.}
 
 \item{lower, upper}{optional numeric vectors of length 5 giving box
 constraints for the parameters \code{(p, mu1, s1, mu2, s2)}. When
-\code{NULL} they are derived from the data.}
+\code{NULL} they are derived from the data by \code{\link{mix2_bounds}}.}
 
 \item{NP}{DEoptim population size.}
 
@@ -45,13 +50,18 @@ the number of stall iterations allowed before stopping).}
 \item{F, CR, strategy}{DEoptim differential-weighting, crossover-probability,
 and strategy controls (see \code{\link[DEoptim]{DEoptim.control}}).}
 
-\item{parallelType}{DEoptim parallelization type (\code{0} = serial).}
+\item{parallelType}{passed to \code{\link[DEoptim]{DEoptim.control}}:
+\code{0} = serial (default); \code{1} = the \pkg{parallel} package (this
+needs the \pkg{parallelly} package, which DEoptim only suggests; DEmixR
+therefore lists it under \code{Suggests}); \code{2} = \pkg{foreach}
+(needs a registered foreach backend). See the DEoptim documentation for
+your installed version.}
 
 \item{packages, parVar}{passed to \code{\link[DEoptim]{DEoptim.control}} to
 set up parallel workers when \code{parallelType != 0}.}
 
-\item{n_runs}{number of independent DEoptim runs; the run with the best
-objective is refined locally.}
+\item{n_runs}{number of independent DEoptim runs (default 10); the run with
+the best objective is refined locally.}
 
 \item{quiet}{verbosity: \code{0} = silent, \code{1} = per-run messages and
 DEoptim trace, \code{2} = a text progress bar.}
@@ -62,15 +72,37 @@ DE-based solution.}
 
 \item{pgtol}{projected-gradient tolerance for the \code{"L-BFGS-B"}
 refinement.}
+
+\item{scale_range, p_range}{multiplicative limits of the component standard
+deviations and range of the mixing proportion used to build the default
+bounds; see \code{\link{mix2_bounds}}. Ignored when \code{lower}/\code{upper}
+are supplied.}
+
+\item{scale_ratio}{optional Hathaway-type relative constraint on the two
+component standard deviations, \code{min(s1, s2) / max(s1, s2) >= scale_ratio}
+(default 0 = no constraint; must be in [0, 1)). Hathaway (1985) showed that
+a constraint on the ratio of the component scales removes the singularities
+of the heteroscedastic likelihood. It is enforced approximately by a
+quadratic penalty (weight \code{1e4 * n}); the reported
+log-likelihood is the exact one at the returned parameters. Larger values
+exclude spurious narrow components but also exclude true solutions whose
+scale ratio is smaller than \code{scale_ratio}, so choose it with the
+subject matter in mind. It is applied in addition to \code{scale_range}.}
+
+\item{min_comp_n}{a warning is issued when the expected size of a component
+(the sum of its posterior probabilities over all observations, about
+\code{n * p} at the optimum) is smaller than this number (default 5).
+Solutions on a bound of the parameter box are reported as well.}
 }
 \value{
 An object of class \code{demixr_fit} (see \code{\link{fit_norm2}}).
 }
 \description{
 Workhorse behind \code{\link{fit_norm2}} and \code{\link{fit_lognorm2}}. Runs
-one or more differential-evolution searches via \pkg{DEoptim} and then refines
-the best candidate with a local \code{"L-BFGS-B"} \code{\link[stats]{optim}}
-step. Not exported; the tuning arguments documented here are the ones users
+one or more differential-evolution searches via \pkg{DEoptim} inside the
+bounds returned by \code{\link{mix2_bounds}} and then refines the best
+candidate with a local \code{"L-BFGS-B"} \code{\link[stats]{optim}} step.
+Not exported; the tuning arguments documented here are the ones users
 pass through the \code{...} of the exported fit functions.
 }
 \keyword{internal}

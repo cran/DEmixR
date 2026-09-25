@@ -5,10 +5,6 @@ test_that("evaluate_init succeeds from a reasonable starting point", {
 
   expect_true(ev$success)
   expect_length(ev$par, 5)
-})
-
-test_that("order_components enforces m1 <= m2 and swaps p accordingly", {
-  ordered <- DEmixR:::order_components(c(0.3, 5, 1, 1, 2))
-  expect_true(ordered[2] <= ordered[4])
-  expect_equal(ordered[1], 0.7)
+  expect_equal(ev$convergence, 0)
+  expect_true(ev$par[2] <= ev$par[4])
 })

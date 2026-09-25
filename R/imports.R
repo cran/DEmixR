@@ -1,5 +1,5 @@
 #' @importFrom graphics abline hist lines par
-#' @importFrom stats density dlnorm dnorm ecdf median optim qqline qqnorm quantile rbinom rlnorm rnorm sd
+#' @importFrom stats approx density dlnorm dnorm median optim plnorm pnorm plogis ppoints qqline qqnorm quantile rbinom rlnorm rnorm sd
 #' @importFrom utils setTxtProgressBar txtProgressBar
 NULL
 

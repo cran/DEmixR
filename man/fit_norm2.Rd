@@ -7,18 +7,27 @@
 fit_norm2(x, ...)
 }
 \arguments{
-\item{x}{numeric vector of data to fit}
+\item{x}{numeric vector of data to fit (finite, at least 10 observations)}
 
-\item{...}{additional arguments passed to \code{\link{.fit_mix2_core}}}
+\item{...}{additional arguments passed to \code{\link{.fit_mix2_core}}
+(for example \code{n_runs}, \code{NP}, \code{lower},
+\code{upper}, \code{scale_ratio})}
 }
 \value{
 an object of class \code{demixr_fit}: a list with the fitted
-  parameters (\code{par}), \code{logLik}, \code{AIC}, \code{BIC}, and
-  convergence information. Has \code{print}, \code{summary}, and
-  \code{plot} methods.
+  parameters (\code{par}), \code{logLik}, \code{AIC}, \code{BIC},
+  convergence information (\code{convergence}, \code{source},
+  \code{local_convergence}), the bounds used, the log-likelihood reached by
+  each DE run (\code{de_logLik}) and \code{diagnostics}. Has \code{print},
+  \code{summary}, and \code{plot} methods.
 }
 \description{
-Fit 2-component normal mixture
+Finds the best two-component normal mixture inside the bounded parameter
+region returned by \code{\link{mix2_bounds}}, by differential evolution
+followed by an L-BFGS-B refinement. The result is the best solution found
+within those bounds, \emph{not} a global maximum of the unrestricted
+likelihood (which is unbounded for component-specific variances).
+Components are ordered so that \code{m1 <= m2}.
 }
 \examples{
 set.seed(1)
@@ -28,4 +37,7 @@ fit
 \donttest{
 plot(fit)
 }
+}
+\seealso{
+\code{\link{mix2_bounds}}, \code{\link{bootstrap_mix2}}
 }

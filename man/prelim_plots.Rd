@@ -17,7 +17,7 @@ prelim_plots(
 \arguments{
 \item{x}{numeric vector}
 
-\item{which}{character vector: "hist", "qq", "pp", "logqq"}
+\item{which}{character vector: "hist", "qq", "pp", "logqq", "logpp"}
 
 \item{hist_bins}{number of bins for histogram}
 
@@ -36,7 +36,12 @@ case the histogram title is \code{"Histogram"} instead of
 no return value, called for side effects (generating plots)
 }
 \description{
-Preliminary diagnostic plots
+Exploratory displays of the data before fitting. The Q-Q and P-P panels
+compare the data with a \emph{single} normal (or lognormal, for the
+\code{"log"} panels) distribution. A two-component mixture is not itself
+normal, so curvature in these plots is expected and they do not validate or
+refute the assumed component family. To assess a fitted mixture use
+\code{plot(fit, which = "pit")} or \code{plot(fit, which = "qq")}.
 }
 \examples{
 set.seed(1)

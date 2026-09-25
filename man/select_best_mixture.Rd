@@ -2,28 +2,50 @@
 % Please edit documentation in R/selection.R
 \name{select_best_mixture}
 \alias{select_best_mixture}
-\title{Select best mixture model (lognormal or normal) based on BIC}
+\title{Select best mixture model (lognormal or normal) based on AIC or BIC}
 \usage{
-select_best_mixture(x, n_runs = 1, NP = 50, itermax = 10000, quiet = 2)
+select_best_mixture(
+  x,
+  n_runs = 10,
+  NP = 100,
+  itermax = 10000,
+  quiet = 2,
+  criterion = c("BIC", "AIC"),
+  ...
+)
 }
 \arguments{
 \item{x}{numeric vector}
 
-\item{n_runs}{number of DEoptim runs}
+\item{n_runs}{number of DEoptim runs (default 10, as in
+\code{\link{fit_norm2}})}
 
-\item{NP}{population size for DEoptim}
+\item{NP}{population size for DEoptim (default 100, as in
+\code{\link{fit_norm2}})}
 
 \item{itermax}{maximum iterations}
 
 \item{quiet}{verbosity}
+
+\item{criterion}{\code{"BIC"} (default) or \code{"AIC"}}
+
+\item{...}{further arguments passed to \code{\link{fit_norm2}} and
+\code{\link{fit_lognorm2}}, e.g. \code{scale_ratio}}
 }
 \value{
 an object of class \code{demixr_select}: a list with the
-  best-fitting model (\code{best}), all fitted models (\code{all}), and
-  the BIC of each (\code{BICs}). Has a \code{print} method.
+  best-fitting model (\code{best}), all fitted models (\code{all}), the
+  BIC of each (\code{BICs}), the AIC of each (\code{AICs}), the
+  \code{criterion} used and \code{best_family}. Has a \code{print} method.
 }
 \description{
-Select best mixture model (lognormal or normal) based on BIC
+Fits a two-component normal mixture and, if all observations are positive,
+a two-component lognormal mixture, and returns the family with the lower
+information criterion. Both densities are defined on the original scale of
+\eqn{x}, so their likelihoods and information criteria are comparable.
+When \code{x} contains non-positive values the lognormal family is not
+possible and the choice is dictated by the support of the data, not by
+the criterion.
 }
 \examples{
 \donttest{

@@ -38,3 +38,21 @@ test_that("col_density = NA drops the density curve and retitles the histogram",
   expect_identical(captured$main, "Histogram")
   expect_false(captured$lines_called)
 })
+
+test_that("the P-P points depend on the data", {
+  set.seed(1)
+  n <- 200
+  pn <- DEmixR:::.pp_points(rnorm(n)); pe <- DEmixR:::.pp_points(rexp(n))
+  expect_lt(max(abs(pn$y - pn$x)), 0.1)      # a normal sample follows the diagonal
+  expect_gt(max(abs(pe$y - pe$x)), 0.05)     # an exponential sample does not
+  expect_gt(max(abs(pn$y - pe$y)), 0.05)
+})
+
+test_that("pp and log panels draw and log panels require positive data", {
+  set.seed(1)
+  pdf(NULL); on.exit(dev.off())
+  expect_silent(prelim_plots(rnorm(50), "pp"))
+  expect_silent(prelim_plots(exp(rnorm(50)), c("logqq", "logpp")))
+  expect_error(prelim_plots(c(-1, 1, 2), "logqq"), "positive")
+  expect_error(prelim_plots(c(-1, 1, 2), "logpp"), "positive")
+})

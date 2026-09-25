@@ -14,7 +14,11 @@ bootstrap_mix2(
   boot_size = NULL,
   parallelType = 0,
   quiet = 2,
-  ci_level = 0.95
+  ci_level = 0.95,
+  refit = c("local", "de"),
+  center = c("median", "mean"),
+  de_control = list(),
+  scale_ratio = NULL
 )
 }
 \arguments{
@@ -32,21 +36,62 @@ bootstrap_mix2(
 
 \item{boot_size}{size or fraction (if between 0 and 1) of bootstrap sample}
 
-\item{parallelType}{integer for DEoptim/pbapply parallelism}
+\item{parallelType}{values 0 or 1 run serially. An integer greater than 1 is
+passed to \code{\link[pbapply]{pblapply}} as the number of worker
+processes (forking, so Unix-alikes only: on Windows an integer value is
+ignored by \pkg{pbapply} and the bootstrap runs serially). It is
+\emph{not} the \pkg{DEoptim} \code{parallelType} used by the fitting
+functions.}
 
-\item{quiet}{0/1/2 for verbosity}
+\item{quiet}{0/1/2 for verbosity (0 suppresses the progress bar)}
 
 \item{ci_level}{confidence level}
+
+\item{refit}{\code{"local"} (default) or \code{"de"}; see Details}
+
+\item{center}{summary reported in \code{central}: \code{"median"}
+(default) or \code{"mean"} of the bootstrap distribution}
+
+\item{de_control}{list of DE settings used when \code{refit = "de"}; any of
+\code{NP} (default 50), \code{itermax} (2000), \code{n_runs} (1),
+\code{reltol}, \code{steptol}, \code{F}, \code{CR}, \code{strategy}}
+
+\item{scale_ratio}{relative scale constraint, taken from \code{fit} unless
+given; see \code{\link{fit_norm2}}}
 }
 \value{
-an object of class \code{demixr_boot}: a list with cleaned
-  bootstrap estimates (\code{ests_clean}), central tendency
-  (\code{central}), and confidence intervals (\code{ci}). Has a
-  \code{print} method.
+an object of class \code{demixr_boot}: a list with the converged
+  bootstrap estimates (\code{ests_clean}), the chosen summary
+  (\code{central}), the \code{mean} and \code{median}, percentile
+  confidence intervals (\code{ci}), the number of converged
+  (\code{n_success}) and failed (\code{n_failed}) replicates and the
+  \code{refit} strategy. Has a \code{print} method.
 }
 \description{
-Bootstrap mixture parameters
+Parametric or nonparametric bootstrap of the five parameters of a fitted
+two-component mixture, with percentile confidence intervals.
 }
+\details{
+Two refitting strategies are available. With \code{refit = "local"} (the
+default, fast) every replicate is refitted by a local L-BFGS-B
+optimization started at the original estimate. This does \emph{not} repeat
+the global search, so it does not propagate uncertainty arising from
+multimodality of the likelihood: a replicate whose likelihood has a
+different dominant mode may be pulled back to the original solution.
+With \code{refit = "de"} every replicate is refitted with the same
+procedure as the original fit (a differential-evolution search followed by
+L-BFGS-B; the DE settings are controlled by \code{de_control}); this is
+much slower. Percentile intervals of mixture parameters can behave poorly
+with weakly separated components, small mixing proportions or solutions on
+the bounds; their coverage should not be taken for granted.
+}
+\section{Reproducibility}{
+ No \code{seed} argument is provided. Call
+  \code{\link[base]{set.seed}()} before the call for reproducible resampling
+  (only guaranteed for \code{parallelType} 0 or 1, i.e. serial execution;
+  forked workers do not generally reproduce from a single seed).
+}
+
 \examples{
 \donttest{
 set.seed(1)
